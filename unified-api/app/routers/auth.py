@@ -47,6 +47,7 @@ async def register(
             "username": new_user.username,
             "bio": new_user.bio,
             "image": new_user.image,
+            "role": new_user.role,
         }
     }
 
@@ -76,6 +77,7 @@ async def login(user_in: schemas.UserLoginWrapper, db: AsyncSession = Depends(ge
             "username": user.username,
             "bio": user.bio,
             "image": user.image,
+            "role": user.role,
         }
     }
 
@@ -93,6 +95,7 @@ async def get_current_user_info(current_user: models.User = Depends(get_current_
             "username": current_user.username,
             "bio": current_user.bio,
             "image": current_user.image,
+            "role": current_user.role,
         }
     }
 
@@ -170,7 +173,16 @@ canonical_router = _APIRouter(tags=["Authentication"])
 @canonical_router.get("/user", response_model=schemas.UserCurrentResponseWrapper)
 async def get_current_user_canonical(current_user: models.User = Depends(get_current_user)):
     token = create_access_token({"sub": current_user.email})
-    return {"user": {"email": current_user.email, "token": token, "username": current_user.username, "bio": current_user.bio, "image": current_user.image}}
+    return {
+    "user": {
+        "email": current_user.email,
+        "token": token,
+        "username": current_user.username,
+        "bio": current_user.bio,
+        "image": current_user.image,
+        "role": current_user.role,
+    }
+}
 
 @canonical_router.put("/user", response_model=schemas.UserCurrentResponseWrapper)
 async def update_current_user_canonical(

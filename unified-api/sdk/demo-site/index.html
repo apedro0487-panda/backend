@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>External Publisher SDK Demo</title>
+<style>body{font:16px system-ui;max-width:850px;margin:40px auto;padding:0 20px;color:#20242a}#ad-slot{min-height:260px;border:1px dashed #999;padding:10px;max-width:320px}input{padding:8px;width:300px}button{padding:8px 14px}</style></head>
+<body>
+<h1>External Publisher Test Site</h1>
+<p>This page is served from a different origin (localhost:8088) and uses the standalone V2 advertising SDK.</p>
+<label>Public placement ID <input id="placement" placeholder="Paste approved placement ID"></label>
+<button id="load">Load test ad</button>
+<p id="status">No ad requested.</p>
+<div id="ad-slot"><span>Advertisement placement</span></div>
+<script src="http://localhost:8000/sdk/blog-ads.js"></script>
+<script>
+document.getElementById("load").addEventListener("click", async function () {
+  const placementId=document.getElementById("placement").value.trim();
+  if(!placementId){document.getElementById("status").textContent="Enter a public placement ID.";return;}
+  document.getElementById("status").textContent="Requesting ad…";
+  const rendered=await BlogAds.mount({apiBase:"http://localhost:8000",placementId,element:"#ad-slot",category:"technology",onError:e=>console.warn(e)});
+  document.getElementById("status").textContent=rendered?"Ad rendered. Scroll it into view to report an impression.":"No eligible ad was returned.";
+});
+</script>
+</body></html>

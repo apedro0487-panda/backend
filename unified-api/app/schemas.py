@@ -29,6 +29,7 @@ class UserResponseData(BaseModel):
     username: str
     bio: Optional[str] = None
     image: Optional[str] = None
+    role: str = "user"
 
 
 class UserResponseWrapper(BaseModel):

@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Blog Platform V2 Local Test Feed</title>
+    <link>http://ingestion-fixtures/</link>
+    <description>Local RSS ingestion test feed</description>
+    <language>en-us</language>
+
+    <item>
+      <title>V2 Test Article One</title>
+      <link>http://ingestion-fixtures/articles/test-one</link>
+      <description>This is the first local RSS ingestion test article.</description>
+      <author>V2 Test Author</author>
+      <category>Technology</category>
+      <pubDate>Mon, 30 Nov 2026 10:00:00 GMT</pubDate>
+    </item>
+
+    <item>
+      <title>V2 Test Article Two</title>
+      <link>http://ingestion-fixtures/articles/test-two</link>
+      <description>This is the second local RSS ingestion test article.</description>
+      <author>V2 Test Author</author>
+      <category>Development</category>
+      <pubDate>Mon, 30 Nov 2026 11:00:00 GMT</pubDate>
+    </item>
+
+    <item>
+      <title>V2 Test Article Three</title>
+      <link>http://ingestion-fixtures/articles/test-three</link>
+      <description>This is the third local RSS ingestion test article.</description>
+      <author>V2 Test Author</author>
+      <category>Backend</category>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

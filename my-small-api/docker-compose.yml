@@ -1,4 +1,4 @@
-services:
+﻿services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -14,7 +14,26 @@ services:
       timeout: 5s
       retries: 10
 
-  # One FastAPI process serves both the Client and Admin API routes.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ingestion-fixtures:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ../unified-api/fixtures:/usr/share/nginx/html:ro
+    expose:
+      - "80"
+
   api:
     build:
       context: ../unified-api
@@ -23,10 +42,13 @@ services:
       DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-local-development-password}@db:5432/realworld
       SECRET_KEY: ${SECRET_KEY:-replace-this-with-a-long-random-secret-before-deploying}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-10080}
-      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe-Admin-2026!}
       ADMIN_NAME: ${ADMIN_NAME:-Site Administrator}
+      REDIS_URL: redis://redis:6379/0
+      V2_ALLOW_PRIVATE_FIXTURES: "true"
+      V2_FIXTURE_HOSTS: ingestion-fixtures
     ports:
       - "8000:8000"
     healthcheck:
@@ -38,26 +60,44 @@ services:
     depends_on:
       db:
         condition: service_healthy
-
-  client-web:
-    build: ../../work_conduit/frontend/server
-    restart: unless-stopped
-    ports:
-      - "5173:80"
-    depends_on:
-      api:
+      redis:
         condition: service_healthy
-      admin-web:
-        condition: service_started
 
-  admin-web:
+  worker:
     build:
-      context: ../../admin-panel-integration/frontend
-      args:
-        VITE_API_BASE_URL: ""
+      context: ../unified-api
     restart: unless-stopped
+    command: ["celery", "-A", "app.v2.jobs.celery_app.celery", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-local-development-password}@db:5432/realworld
+      REDIS_URL: redis://redis:6379/0
+      V2_ALLOW_PRIVATE_FIXTURES: "true"
+      V2_FIXTURE_HOSTS: ingestion-fixtures
     depends_on:
-      api:
+      db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    build:
+      context: ../unified-api
+    restart: unless-stopped
+    command: ["celery", "-A", "app.v2.jobs.celery_app.celery", "beat", "--loglevel=INFO"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-local-development-password}@db:5432/realworld
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
 volumes:
   pgdata:
+    external: true
+    name: my-small-api_pgdata
+
+  redisdata:
+    external: true
+    name: 4f0db21629f341b1a2e7e751fcfa6cef8fb643b4cc1eb1cde6f104435bcc5bee

@@ -100,7 +100,7 @@ class Article(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
     # Nullable preserves legacy admin-created records whose author was removed.
-    author_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     category = Column(String(50), nullable=False, default="general", server_default="general")
     view_count = Column(Integer, nullable=False, default=0, server_default="0")
     status = Column(String(20), nullable=False, default="published", server_default="published")
@@ -124,7 +124,7 @@ class Comment(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
     article_id = Column(Integer, ForeignKey("articles.id", ondelete="CASCADE"), nullable=False)
-    author_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     status = Column(String(20), nullable=False, default="normal", server_default="normal")
 
     article = relationship("Article", back_populates="comments")
